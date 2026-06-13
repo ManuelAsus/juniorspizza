@@ -229,6 +229,7 @@ function setupEventListeners() {
     document.getElementById('nombrePedido').addEventListener('input', guardarEstadoCheckout);
     document.getElementById('telefonoPedido').addEventListener('input', guardarEstadoCheckout);
     document.getElementById('direccionPedido').addEventListener('input', guardarEstadoCheckout);
+    document.getElementById('especialidadPedido').addEventListener('input', guardarEstadoCheckout);
 
     // Cerrar modales
     document.querySelectorAll('.close').forEach(btn => {
@@ -681,6 +682,7 @@ async function realizarPedido(e) {
     const nombre = document.getElementById('nombrePedido').value.trim();
     const telefono = document.getElementById('telefonoPedido').value.trim();
     const direccion = document.getElementById('direccionPedido').value.trim();
+    const especialidad = document.getElementById('especialidadPedido').value.trim();
     const metodoPago = document.getElementById('metodoPago').value;
     
     console.log('📋 Datos del formulario:', { nombre, telefono, direccion, metodoPago });
@@ -780,6 +782,7 @@ async function realizarPedido(e) {
             nombre: nombre,
             telefono: telefono,
             direccion: direccion,
+            especialidad: especialidad,
             metodoPago: metodoPago,
             comprobante: comprobante,
             items: carrito,
@@ -802,6 +805,7 @@ async function realizarPedido(e) {
             nombre: nombre,
             telefono: telefono,
             direccion: direccion,
+            especialidad: especialidad,
             metodoPago: metodoPago,
             items: carrito,  // Copiar array completo
             total: total,
@@ -856,6 +860,7 @@ function guardarEstadoCheckout() {
         nombrePedido: document.getElementById('nombrePedido').value,
         telefonoPedido: document.getElementById('telefonoPedido').value,
         direccionPedido: document.getElementById('direccionPedido').value,
+        especialidadPedido: document.getElementById('especialidadPedido').value,
         metodoPago: document.getElementById('metodoPago').value,
         timestamp: Date.now()
     };
@@ -879,6 +884,9 @@ function restaurarEstadoCheckout() {
             }
             if (estado.direccionPedido) {
                 document.getElementById('direccionPedido').value = estado.direccionPedido;
+            }
+            if (estado.especialidadPedido !== undefined) {
+                document.getElementById('especialidadPedido').value = estado.especialidadPedido;
             }
             if (estado.metodoPago) {
                 document.getElementById('metodoPago').value = estado.metodoPago;
@@ -1071,6 +1079,10 @@ function cargarMisPedidos() {
                 <div class="pedido-detalle">
                     <span class="pedido-detalle-label">Dirección:</span>
                     ${pedido.direccion}
+                </div>
+                <div class="pedido-detalle">
+                    <span class="pedido-detalle-label">¿Que especialidad?</span>
+                    ${pedido.especialidad || 'No especificada'}
                 </div>
             </div>
             

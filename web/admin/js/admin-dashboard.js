@@ -696,6 +696,10 @@ async function mostrarPedidos() {
                     <p>${pedido.direccion}</p>
                 </div>
                 <div class="pedido-detail">
+                    <label>¿Que especialidad?</label>
+                    <p>${pedido.especialidad || 'No especificada'}</p>
+                </div>
+                <div class="pedido-detail">
                     <label>Ubicación GPS</label>
                     <p>${pedido.ubicacionCliente ? `📍 ${pedido.ubicacionCliente.lat?.toFixed(4)}, ${pedido.ubicacionCliente.lng?.toFixed(4)}` : '⚠️ No disponible'}</p>
                 </div>

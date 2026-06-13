@@ -342,6 +342,10 @@ async function mostrarPedidos() {
                     <p>${pedido.direccion}</p>
                 </div>
                 <div class="pedido-detail">
+                    <label>¿Que especialidad?</label>
+                    <p>${pedido.especialidad || 'No especificada'}</p>
+                </div>
+                <div class="pedido-detail">
                     <label>Método de Pago</label>
                     <p>${pedido.metodoPago === 'transferencia' ? 'Transferencia' : 'Efectivo'}</p>
                 </div>
