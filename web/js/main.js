@@ -1,5 +1,5 @@
 // Importar Firebase
-import { db, storage } from './firebase-config.js';
+import { db } from './firebase-config.js';
 import { 
     collection, 
     getDocs, 
@@ -13,11 +13,7 @@ import {
     orderBy,
     onSnapshot
 } from "https://www.gstatic.com/firebasejs/10.14.0/firebase-firestore.js";
-import { 
-    ref, 
-    uploadBytes, 
-    getDownloadURL 
-} from "https://www.gstatic.com/firebasejs/10.14.0/firebase-storage.js";
+// No se usa Storage para comprobantes; se guardan como base64 en Firestore/localStorage.
 
 // ============================================
 // VARIABLES GLOBALES
@@ -758,11 +754,9 @@ async function realizarPedido(e) {
                 return;
             }
 
-            console.log('📤 Subiendo comprobante:', archivoComprobante.name);
-            const storageRef = ref(storage, `comprobantes/${Date.now()}_${archivoComprobante.name}`);
-            await uploadBytes(storageRef, archivoComprobante);
-            comprobante = await getDownloadURL(storageRef);
-            console.log('✅ Comprobante subido:', comprobante);
+            console.log('📤 Convirtiendo comprobante a base64:', archivoComprobante.name);
+            comprobante = await fileToBase64(archivoComprobante);
+            console.log('✅ Comprobante convertido a base64');
         } else {
             console.log('💵 Método: Efectivo en Domicilio');
         }
@@ -949,6 +943,29 @@ function cerrarModal(modalId) {
 // MIS PEDIDOS
 // ============================================
 
+function fileToBase64(file) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(new Error('No se pudo leer el comprobante'));
+        reader.readAsDataURL(file);
+    });
+}
+
+window.descargarComprobante = function(comprobante, nombrePedido = 'comprobante') {
+    if (!comprobante) {
+        alert('❌ No hay comprobante para descargar');
+        return;
+    }
+
+    const link = document.createElement('a');
+    link.href = comprobante;
+    link.download = `comprobante-${nombrePedido.replace(/\s+/g, '-').toLowerCase()}.jpg`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+};
+
 function cargarMisPedidos() {
     const misPedidosRaw = localStorage.getItem('misPedidos');
     console.log('misPedidos raw desde localStorage:', misPedidosRaw);
@@ -1076,6 +1093,11 @@ function cargarMisPedidos() {
                     <span class="pedido-detalle-label">Método de Pago:</span>
                     ${pedido.metodoPago === 'transferencia' ? 'Transferencia Bancaria' : 'Efectivo en Domicilio'}
                 </div>
+                ${pedido.metodoPago === 'transferencia' && pedido.comprobante ? `
+                <div class="pedido-detalle">
+                    <span class="pedido-detalle-label">Comprobante:</span>
+                    <button class="btn-secondary" type="button" onclick="window.descargarComprobante('${pedido.comprobante.replace(/'/g, "\\'")}', '${pedido.id}')">Descargar comprobante</button>
+                </div>` : ''}
                 <div class="pedido-detalle">
                     <span class="pedido-detalle-label">Dirección:</span>
                     ${pedido.direccion}

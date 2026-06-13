@@ -343,6 +343,20 @@ async function iniciarListenerPedidosAdmin() {
     }
 }
 
+window.descargarComprobanteAdmin = function(comprobante, pedidoId) {
+    if (!comprobante) {
+        alert('❌ No hay comprobante para descargar');
+        return;
+    }
+
+    const link = document.createElement('a');
+    link.href = comprobante;
+    link.download = `comprobante-pedido-${pedidoId}.jpg`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+};
+
 function mostrarError(mensaje) {
     const loadingDiv = document.getElementById('loadingMessage');
     if (loadingDiv) {
@@ -721,7 +735,7 @@ async function mostrarPedidos() {
                 ${itemsHTML}
                 <div class="pedido-total">Total: $${pedido.total?.toFixed(2)}</div>
             </div>
-            ${pedido.comprobante ? `<div class="pedido-comprobante"><p><strong>Comprobante:</strong> <a href="${pedido.comprobante}" target="_blank">Ver</a></p></div>` : ''}
+            ${pedido.comprobante ? `<div class="pedido-comprobante"><p><strong>Comprobante:</strong></p><button class="btn-secondary" type="button" onclick="window.descargarComprobanteAdmin('${pedido.comprobante.replace(/'/g, "\\'")}', '${pedido.id}')">Descargar comprobante</button></div>` : ''}
             <div class="pedido-actions">
                 <button class="btn-secondary" onclick="mostrarMapaAdmin('${pedido.id}', '${pedido.direccion}', '${pedido.nombre}', ${pedido.ubicacionCliente?.lat || 'null'}, ${pedido.ubicacionCliente?.lng || 'null'})">📍 Ver Mapa</button>
                 <button class="btn-secondary" onclick="cambiarEstadoPedido('${pedido.id}', 'visto')">Marcar Visto</button>
